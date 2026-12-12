@@ -1,0 +1,101 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>乗り換え比較</title><style>body{font:16px system-ui;background:#f3f5f8;color:#172334;margin:24px auto;max-width:1000px;padding:0 16px}section{background:white;border:1px solid #ddd;border-radius:12px;padding:20px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}label{display:block;margin:10px 0}input,select{display:block;width:100%;box-sizing:border-box;padding:8px;font:inherit;border:1px solid #aaa;border-radius:5px}svg{width:100%;height:auto}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:right}small{color:#536070}button{padding:10px;cursor:pointer}@media print{body{background:white;margin:0;font-size:11px}section{padding:8px;margin:4px}input,select{padding:2px}button{display:none}svg{max-height:260px} @page{size:A4 portrait;margin:10mm}}</style><h1>乗り換え損益分岐シミュレーター</h1><p>今日からの累計実質負担額を比較</p><section class="grid"><div><h2>現在の車</h2><label>車両区分<select id="oldType"></select></label><label>購入額（万円・参考）<input id="past" type="number" value="230" min="0"></label><label>現在査定額（万円）<input id="old" type="number" value="70" min="0"></label><label>車齢（月）<input id="age" type="number" value="54" min="0"></label><label>次回車検まで（月）<input id="due" type="number" value="6" min="1" max="24"></label><label>今から5年後の査定額（万円）<input id="old5" type="number" value="10" min="0"></label><label>追加修理費（年間・万円）<input id="repair" type="number" value="0" min="0"></label></div><div><h2>新車</h2><label>車両区分<select id="newType"></select></label><label>購入総額（万円）<input id="price" type="number" value="270" min="0"></label><label>5年後の残価率（%）<input id="res" type="number" value="50" min="0" max="100"></label><label>追加修理費（年間・万円）<input id="newRepair" type="number" value="0" min="0"></label><label>比較期間（年）<input id="years" type="number" value="10" min="1" max="15"></label><label>車検時の追加法定費用（円・両車共通）<input id="legal" type="number" value="0" min="0"></label><p id="payment"></p></div></section><section><h2>累計実質負担額</h2><p style="color:#b45309">● 継続保有 <span style="color:#2563eb">　● 今乗り換え</span></p><svg id="chart" viewBox="0 0 800 330"></svg><h2 id="result"></h2><p id="detail"></p><table><thead><tr><th>経過</th><th>継続</th><th>乗換</th><th>乗換との差</th></tr></thead><tbody id="rows"></tbody></table></section><section><small>維持費単価・累計回数：rakumaru_2 の標準データ。交換月は累計回数から均等配置した推定。車検は指定月から24か月ごと。10年超は7〜10年の頻度を延長。自賠責は車検時に加算。自動車税は年ごと（普通車は1500cc）。EVはエンジン関連項目を除外。重量税・重課・燃料・任意保険・金利は自動計算対象外。残価は5年後の入力値から指数減衰（0の場合は5年でゼロ）。過去の購入額は将来負担に含めない。新車購入総額に含まれる費用の二重計上に注意。実際の交換履歴や査定を保証するものではありません。</small></section><button onclick="print()">印刷</button><script>const BASE = {
+  normal:{label:"普通車",items:[
+    {name:"安全点検",unit:10450,counts:{"2_5":2,"3":2,"4_5":4,"5":4,"6_5":6,"7":6,"10":9}},
+    {name:"12ヶ月点検",unit:18700,counts:{"2_5":2,"3":2,"4_5":3,"5":3,"6_5":4,"7":4,"10":6}},
+    {name:"車検（基本料金＋代行費用含む）",unit:53350,counts:{"2_5":0,"3":1,"4_5":1,"5":2,"6_5":2,"7":3,"10":4}},
+    {name:"エンジンオイル交換",unit:9743,counts:{"2_5":5,"3":6,"4_5":9,"5":10,"6_5":13,"7":14,"10":20}},
+    {name:"エンジンオイルエレメント交換",unit:2530,counts:{"2_5":2,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":9}},
+    {name:"エアクリーンフィルター交換",unit:7260,counts:{"2_5":2,"3":2,"4_5":4,"5":4,"6_5":6,"7":6,"10":9}},
+    {name:"エアクリーナーエレメント交換",unit:3080,counts:{"2_5":1,"3":1,"4_5":2,"5":2,"6_5":3,"7":3,"10":5}},
+    {name:"フロントブレーキパッド交換",unit:21120,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":2}},
+    {name:"リアブレーキパッド/シュー交換",unit:21230,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":2}},
+    {name:"ブレーキフルード交換",unit:2739,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":4}},
+    {name:"トランスミッションオイル交換",unit:10340,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"エンジンプラグ交換",unit:17050,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"A/Cベルト交換",unit:13585,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"ACGベルト交換",unit:13585,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"バッテリー交換",unit:32340,counts:{"2_5":1,"3":1,"4_5":2,"5":2,"6_5":3,"7":3,"10":4}},
+    {name:"ワイパーゴム交換",unit:3520,counts:{"2_5":1,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":10}},
+    {name:"パンク修理剤交換",unit:6490,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"ノーマルタイヤ4本交換",unit:99000,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":3}},
+  ],extras:{
+    tax_1500:{name:"自動車税1500CC",unit:30500,counts:{"2_5":2,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":10}},
+    tax_2000:{name:"自動車税2000CC",unit:34500,counts:{"2_5":2,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":10}},
+    jibaiseki:{name:"自賠責保険",unit:18160,counts:{"2_5":0,"3":1,"4_5":1,"5":2,"6_5":2,"7":3,"10":3}},
+  }},
+  small:{label:"小型車",items:[
+    {name:"安全点検",unit:9350,counts:{"2_5":2,"3":2,"4_5":4,"5":4,"6_5":6,"7":6,"10":9}},
+    {name:"12ヶ月点検",unit:16500,counts:{"2_5":2,"3":2,"4_5":3,"5":3,"6_5":4,"7":4,"10":6}},
+    {name:"車検（基本料金＋代行費用含む）",unit:50050,counts:{"2_5":0,"3":1,"4_5":1,"5":2,"6_5":2,"7":3,"10":4}},
+    {name:"エンジンオイル交換",unit:9226,counts:{"2_5":5,"3":6,"4_5":9,"5":10,"6_5":13,"7":14,"10":20}},
+    {name:"エンジンオイルエレメント交換",unit:2530,counts:{"2_5":2,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":9}},
+    {name:"エアクリーンフィルター交換",unit:5610,counts:{"2_5":2,"3":2,"4_5":4,"5":4,"6_5":6,"7":6,"10":9}},
+    {name:"エアクリーナーエレメント交換",unit:3080,counts:{"2_5":1,"3":1,"4_5":2,"5":2,"6_5":3,"7":3,"10":5}},
+    {name:"フロントブレーキパッド交換",unit:18810,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":2}},
+    {name:"リアブレーキパッド/シュー交換",unit:19250,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":2}},
+    {name:"ブレーキフルード交換",unit:2739,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":4}},
+    {name:"トランスミッションオイル交換",unit:6600,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"エンジンプラグ交換",unit:16280,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"A/Cベルト交換",unit:9020,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"ACGベルト交換",unit:9020,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"バッテリー交換",unit:29590,counts:{"2_5":1,"3":1,"4_5":2,"5":2,"6_5":3,"7":3,"10":4}},
+    {name:"ワイパーゴム交換",unit:3520,counts:{"2_5":1,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":10}},
+    {name:"パンク修理剤交換",unit:5500,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"ノーマルタイヤ4本交換",unit:80300,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":3}},
+  ],extras:{
+    tax_1500:{name:"自動車税1500CC",unit:30500,counts:{"2_5":2,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":10}},
+    jibaiseki:{name:"自賠責保険",unit:18160,counts:{"2_5":0,"3":1,"4_5":1,"5":2,"6_5":2,"7":3,"10":3}},
+  }},
+  kei:{label:"軽自動車",items:[
+    {name:"安全点検",unit:8800,counts:{"2_5":2,"3":2,"4_5":4,"5":4,"6_5":6,"7":6,"10":9}},
+    {name:"12ヶ月点検",unit:15400,counts:{"2_5":2,"3":2,"4_5":3,"5":3,"6_5":4,"7":4,"10":6}},
+    {name:"車検（基本料金＋代行費用含む）",unit:47850,counts:{"2_5":0,"3":1,"4_5":1,"5":2,"6_5":2,"7":3,"10":4}},
+    {name:"エンジンオイル交換",unit:8379,counts:{"2_5":5,"3":6,"4_5":9,"5":10,"6_5":13,"7":14,"10":20}},
+    {name:"エンジンオイルエレメント交換",unit:2530,counts:{"2_5":2,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":9}},
+    {name:"エアクリーンフィルター交換",unit:5610,counts:{"2_5":2,"3":2,"4_5":4,"5":4,"6_5":6,"7":6,"10":9}},
+    {name:"エアクリーナーエレメント交換",unit:1980,counts:{"2_5":1,"3":1,"4_5":2,"5":2,"6_5":3,"7":3,"10":5}},
+    {name:"フロントブレーキパッド交換",unit:16390,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":2}},
+    {name:"リアブレーキパッド/シュー交換",unit:17270,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":2}},
+    {name:"ブレーキフルード交換",unit:2739,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":4}},
+    {name:"トランスミッションオイル交換",unit:6270,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"エンジンプラグ交換",unit:14630,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"A/Cベルト交換",unit:8800,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"ACGベルト交換",unit:7700,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"バッテリー交換",unit:18480,counts:{"2_5":1,"3":1,"4_5":2,"5":2,"6_5":3,"7":3,"10":4}},
+    {name:"ワイパーゴム交換",unit:3520,counts:{"2_5":1,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":10}},
+    {name:"パンク修理剤交換",unit:4730,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"ノーマルタイヤ4本交換",unit:60500,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":3}},
+  ],extras:{
+    tax_660:{name:"自動車税 660CC",unit:10800,counts:{"2_5":2,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":10}},
+    jibaiseki:{name:"自賠責保険",unit:18040,counts:{"2_5":0,"3":1,"4_5":1,"5":2,"6_5":2,"7":3,"10":3}},
+  }},
+  ev:{label:"EV車（N-ONEe）",items:[
+    {name:"安全点検",unit:8800,counts:{"2_5":2,"3":2,"4_5":4,"5":4,"6_5":6,"7":6,"10":9}},
+    {name:"12ヶ月点検",unit:15400,counts:{"2_5":2,"3":2,"4_5":3,"5":3,"6_5":4,"7":4,"10":6}},
+    {name:"車検（基本料金＋代行費用含む）",unit:47850,counts:{"2_5":0,"3":1,"4_5":1,"5":2,"6_5":2,"7":3,"10":4}},
+    {name:"エンジンオイル交換",unit:8379,counts:{"2_5":0,"3":6,"4_5":0,"5":10,"6_5":13,"7":14,"10":0}},
+    {name:"エンジンオイルエレメント交換",unit:2530,counts:{"2_5":0,"3":3,"4_5":0,"5":5,"6_5":6,"7":7,"10":0}},
+    {name:"エアクリーンフィルター交換",unit:5610,counts:{"2_5":2,"3":2,"4_5":4,"5":4,"6_5":6,"7":6,"10":9}},
+    {name:"エアクリーナーエレメント交換",unit:1980,counts:{"2_5":1,"3":1,"4_5":2,"5":2,"6_5":3,"7":3,"10":5}},
+    {name:"フロントブレーキパッド交換",unit:16390,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":2}},
+    {name:"リアブレーキパッド/シュー交換",unit:17270,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":2}},
+    {name:"ブレーキフルード交換",unit:2739,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":4}},
+    {name:"トランスミッションオイル交換",unit:6270,counts:{"2_5":0,"3":0,"4_5":0,"5":0,"6_5":1,"7":1,"10":0}},
+    {name:"エンジンプラグ交換",unit:14630,counts:{"2_5":0,"3":0,"4_5":0,"5":0,"6_5":1,"7":1,"10":0}},
+    {name:"A/Cベルト交換",unit:8800,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"ACGベルト交換",unit:7700,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"バッテリー交換",unit:18480,counts:{"2_5":1,"3":1,"4_5":2,"5":2,"6_5":3,"7":3,"10":4}},
+    {name:"ワイパーゴム交換",unit:3520,counts:{"2_5":1,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":10}},
+    {name:"パンク修理剤交換",unit:4730,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"ノーマルタイヤ4本交換",unit:60500,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":3}},
+  ],extras:{}}
+};
+
+
+const $=id=>document.getElementById(id), num=id=>Math.max(0,Number($(id).value)||0), fmt=n=>Math.round(n).toLocaleString('ja-JP');
+for(const id of ['oldType','newType']){for(const [k,v] of Object.entries(BASE))$(id).add(new Option(v.label,k));$(id).value='small'}
+const periods=[[0,null],[30,'2_5'],[36,'3'],[54,'4_5'],[60,'5'],[78,'6_5'],[84,'7'],[120,'10']];
+function events(type,age,due,horizon){const b=BASE[type], out=Array(horizon+1).fill(0);for(const item of b.items){if(item.name.includes('車検'))continue;if(type==='ev'&&/エンジン|ベルト|トランスミッション|エアクリーナー/.test(item.name))continue;for(let j=1;j<periods.length;j++){const [end,k]=periods[j], [start,pk]=periods[j-1];const count=Math.max(0,item.counts[k]-(pk?item.counts[pk]:0));for(let i=1;i<=count;i++){const t=Math.round(start+(end-start)*i/count)-age;if(t>0&&t<=horizon)out[t]+=item.unit;}}const count=Math.max(0,item.counts['10']-item.counts['7']);if(count){const step=36/count;for(let x=120+step;x<=age+horizon+.5;x+=step){const t=Math.round(x)-age;if(t>0&&t<=horizon)out[t]+=item.unit;}}}const tax=Object.entries(b.extras).find(([k])=>k.startsWith('tax'))?.[1]?.unit??10800;for(let t=12;t<=horizon;t+=12)out[t]+=tax;for(let t=due;t<=horizon;t+=24)out[t]+=b.items.find(i=>i.name.includes('車検')).unit+(b.extras.jibaiseki?.unit??18040)+num('legal');return out}
+function residual(v,end,t){if(!v)return 0;return end<=0?Math.max(0,v*(1-t/60)):v*Math.pow(Math.min(1,end/v),t/60)}
+function update(){const h=Math.max(12,Math.min(180,Math.round(num('years')*12))),age=Math.round(num('age')),due=Math.max(1,Math.round(num('due'))),o=num('old')*10000,p=num('price')*10000;const a=events($('oldType').value,age,due,h),b=events($('newType').value,0,36,h);let ca=0,cb=0;const d=[{t:0,k:0,n:0}];for(let t=1;t<=h;t++){ca+=a[t]+num('repair')*10000/12;cb+=b[t]+num('newRepair')*10000/12;d.push({t,k:o-residual(o,num('old5')*10000,t)+ca,n:p-residual(p,p*Math.min(100,num('res'))/100,t)+cb})}const max=Math.max(100000,Math.ceil(Math.max(...d.map(x=>Math.max(x.k,x.n)))/100000)*100000),X=t=>65+t/h*710,Y=v=>290-v/max*250;let svg='';for(let i=0;i<=5;i++){const v=max*i/5;svg+='<path d="M65 '+Y(v)+' H775" stroke="#ddd"/><text x="58" y="'+(Y(v)+4)+'" text-anchor="end" font-size="12">'+fmt(v/10000)+'万</text>'}for(let t=0;t<=h;t+=12)svg+='<text x="'+X(t)+'" y="310" text-anchor="middle" font-size="11">'+t/12+'年</text>';for(const [key,color] of [['k','#b45309'],['n','#2563eb']])svg+='<polyline fill="none" stroke="'+color+'" stroke-width="3" points="'+d.map(x=>X(x.t)+','+Y(x[key])).join(' ')+'"/>';const crosses=d.filter((x,i)=>i>1&&(x.n-x.k)*(d[i-1].n-d[i-1].k)<0);for(const x of crosses)svg+='<circle cx="'+X(x.t)+'" cy="'+Y(x.k)+'" r="5" fill="#dc2626"/>'; $('chart').innerHTML=svg;$('result').textContent=crosses.length?'負担逆転：'+crosses.map(x=>Math.floor(x.t/12)+'年'+x.t%12+'か月').join('、'):'比較期間内に負担逆転なし';const last=d[h];$('detail').textContent='比較期間末：'+(last.n>last.k?'継続保有':'乗り換え')+'が月平均 '+fmt(Math.abs(last.n-last.k)/h)+'円 有利';$('payment').textContent='下取り後の購入支払額：'+fmt(p-o)+'円';$('rows').innerHTML=d.filter(x=>x.t&&x.t%12===0).map(x=>'<tr><td>'+x.t/12+'年</td><td>'+fmt(x.k/10000)+'万円</td><td>'+fmt(x.n/10000)+'万円</td><td>'+fmt((x.n-x.k)/10000)+'万円</td></tr>').join('')}
+document.addEventListener('input',update);update();</script></html>
