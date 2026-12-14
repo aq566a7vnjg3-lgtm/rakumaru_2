@@ -1,0 +1,162 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>これからのカーライフ相談 | 楽まる</title><style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f0;color:#19362c;font:16px/1.5 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:20px}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:12px}h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(24px,4vw,42px)}h2{font-size:clamp(22px,3vw,34px)}h3{font-size:18px}.muted,small{color:#52695e}.slide{background:white;border:1px solid #d8e4dd;border-radius:18px;padding:clamp(16px,4vw,44px);min-height:520px;display:none;box-shadow:0 4px 20px #153c2010}.slide.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.tile{border:1px solid #d6e5dc;border-radius:10px;padding:16px}.num{font-weight:800;font-size:clamp(22px,4vw,42px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}label{display:block;font-weight:600;font-size:14px;margin:10px 0}input,select{display:block;width:100%;padding:12px;border:1px solid #b9cbbf;border-radius:8px;background:white;color:#19362c;font:inherit;font-size:19px}button{font:inherit;border:1px solid #b9cbbf;border-radius:8px;padding:12px 20px;background:white;color:#19362c;cursor:pointer}button.primary{background:#087b4c;color:white;border-color:#087b4c}button:disabled{opacity:.4;cursor:default}.choices{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.choices button.selected{background:#087b4c;color:white}.step{font-weight:800;color:#087b4c;letter-spacing:.12em}.progress{height:5px;background:#d4e4da;border-radius:9px;overflow:hidden;margin:12px 0}.progress i{display:block;background:#087b4c;height:100%}.call{border-left:4px solid #087b4c;padding:12px 16px;background:#f2f7f3;margin:14px 0}.warning{color:#8b4b12}.row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #e1e9e4;padding:7px 0}.bar{height:12px;background:#eef2ef;border-radius:4px;overflow:hidden;margin-bottom:9px}.bar i{display:block;height:100%;background:#648c77}.foot{font-size:12px;color:#52695e}svg{width:100%;height:auto;max-height:290px}footer{margin:14px 0}.dots{display:flex;gap:5px;flex-wrap:wrap}.dots button{padding:5px 10px;font-size:12px}.dots .selected{background:#087b4c;color:white}details{margin-top:15px}summary{cursor:pointer;font-weight:600}.print{display:none}.hero{margin-bottom:22px}.chips{display:flex;gap:8px;flex-wrap:wrap}.chips span{padding:6px 10px;border:1px solid #d6e5dc;border-radius:6px;font-size:13px} @media(max-width:620px){main{padding:9px}.slide{min-height:0}.three{grid-template-columns:1fr}.grid{gap:8px}.tile{padding:10px}header{flex-wrap:wrap}button{padding:9px 12px}}@media print{@page{size:A4 portrait;margin:10mm}body{background:white;font-size:11px}main{padding:0}header,footer,.slide,.progress{display:none!important}.print{display:block}.print h1{font-size:23px}.print h2{font-size:15px}.print .num{font-size:23px}.print .tile{padding:7px}.print svg{height:150px}.print .row{padding:3px 0}.print p{margin:4px 0}.print .foot{font-size:9px}.print .grid,.print .three{gap:7px}}
+</style></head><body><main><header><div><b>これからのカーライフ相談</b><br><small>お客様と一緒に考える乗り換え時期</small></div><div><button id="reset">新しい商談</button> <button onclick="print()">資料印刷</button></div></header><div class="progress"><i id="progress"></i></div>
+<section class="slide active"><div class="step">01 / 現在のお車</div><h1>今のお車について教えてください。</h1><p class="muted">分かる範囲で入力すると、今後の費用を自動で試算します。</p><div class="grid"><label>車両区分<select id="type"></select></label><label>現在の査定額（円）<input id="value" inputmode="numeric" placeholder="700,000"></label><label>使用年数（年）<input id="ageY" type="number" min="0" max="29" value="4"></label><label>カ月<input id="ageM" type="number" min="0" max="11" value="6"></label></div><details><summary>税金・車検条件を確認（任意）</summary><div class="grid"><label>次回車検まで（月・空欄で推定）<input id="due" type="number" min="1" max="36"></label><label>年間自動車税（円・空欄で区分標準）<input id="tax" type="number" min="0"></label><label>動力区分<select id="engine"><option value="gas">ガソリン</option><option value="hybrid">ハイブリッド</option><option value="diesel">ディーゼル</option><option value="ev">EV</option></select></label><label>車両重量<select id="weight"><option value="2">1t以下</option><option value="3" selected>1.5t以下</option><option value="4">2t以下</option><option value="5">2.5t以下</option></select></label><label>重量税区分<select id="eco"><option value="normal">通常</option><option value="eco">エコカー本則</option></select></label><label>ローン残債（円・任意）<input id="debt" type="number" min="0" placeholder="未確認"></label></div></details></section>
+<section class="slide"><div class="step">02 / お乗り換えの予定</div><h1>今のお車は、いつ頃まで乗るご予定ですか？</h1><p class="muted">新車からの合計使用年数、または今からの期間を選択。</p><div class="choices" id="choices"><button data-plan="age5">5年</button><button data-plan="age7">7年</button><button data-plan="age10">10年</button><button data-plan="age13">13年</button><button data-plan="after2">あと2年</button><button data-plan="due">次回車検前</button><button data-plan="unknown">未定</button></div><div class="grid"><label>基準<select id="basis"><option value="age">新車から合計</option><option value="after">今から</option><option value="due">次回車検前</option><option value="unknown">未定（参考2年）</option></select></label><label>年数<input id="target" type="number" min="0" max="30" step=".5" value="10"></label></div><div class="call"><small>予定までの残り期間</small><div class="num" id="remaining"></div><p id="planNote"></p></div></section>
+<section class="slide"><div class="step">03 / 乗り換えタイミング</div><h2>価値が残っているうちに、次のお車を考える。</h2><div id="diagram"></div><div class="three" id="timingTiles"></div><p class="call" id="timingText"></p><p class="foot">概念図：資産価値と経年劣化の傾向を模式的に示したもの。5〜7年は比較を始める目安であり、故障確率・最適時期を保証するものではありません。</p></section>
+<section class="slide"><div class="step">04 / 今後の整備</div><h2>その時期までに、必要になりそうな費用は？</h2><p class="muted">車検見積や確認済みの整備があれば反映します。未確認なら標準費用。</p><div class="grid"><label>次回車検見積（円・空欄で自動）<input id="quote" inputmode="numeric" placeholder="200,000"></label><label>見積の範囲<select id="scope"><option value="all">整備・消耗品込み</option><option value="base">基本料金・法定費用のみ</option></select></label><label>タイヤ<select id="tire"><option value="auto">標準・未確認</option><option value="due">次回車検までに交換</option><option value="recent">交換済み（2年不要想定）</option></select></label><label>バッテリー<select id="battery"><option value="auto">標準・未確認</option><option value="due">次回車検までに交換</option><option value="recent">交換済み（2年不要想定）</option></select></label><label>見積外の確認済み修理（円）<input id="repair" inputmode="numeric" placeholder="0"></label><label>修理時期<select id="repairWhen"><option value="due">次回車検時</option><option value="1">1カ月後</option><option value="12">12カ月後</option></select></label><label>予定時点の査定額（円・空欄で自動）<input id="future" inputmode="numeric" placeholder="未確認"></label><label>将来の修理への備え<select id="risk"><option value="0">含めない</option><option value=".5">少なめ</option><option value="1" selected>標準の仮設定</option><option value="1.5">多め</option></select></label></div><p class="foot">整備込み見積は車検前6カ月の標準整備を置換する簡易方式。追加修理は見積外の自己負担のみ。安全上必要な整備は必ず実施してください。</p></section>
+<section class="slide"><div class="step">05 / 予定まで乗る費用</div><h2>予定まで乗ることにも、費用がかかります。</h2><p id="costPeriod" class="muted"></p><div class="grid"><div id="costRows"></div><div><div class="tile"><small>予定までの実質負担（概算）</small><div class="num" id="total"></div><small id="avg"></small></div><div class="tile" style="margin-top:10px"><small>実際の維持支出の試算（修理予算・査定減を除く）</small><div class="num" id="cash"></div><small id="cashAvg"></small></div></div></div><p class="call" id="costMessage"></p><p class="foot">査定下落は現金支出ではなく、修理予算は実際に発生するとは限りません。前倒しによる節約額ではありません。</p></section>
+<section class="slide"><div class="step">06 / 楽まるという選択肢</div><h2>これからは、対象費用をまとめて定額に。</h2><div class="hero"><div class="num" style="color:#087b4c">楽らく まるごとプラン　楽まる</div><div class="chips"><span>車両代金</span><span>税金</span><span>対象点検・車検</span><span>対象メンテナンス</span><span>対象保証</span><span>任意保険（選択）</span></div></div><div class="grid"><label>見積月額（円）<input id="fee" inputmode="numeric" placeholder="実際の見積額"></label><label>契約期間<select id="term"><option value="36">3年</option><option value="60" selected>5年</option><option value="84">7年</option></select></label><label>頭金・初期費用（円）<input id="upfront" inputmode="numeric" value="0"></label><label>ボーナス加算総額（契約全体・円）<input id="bonus" inputmode="numeric" value="0"></label><label>任意保険<select id="insurance"><option value="no">含まない</option><option value="yes">含む</option></select></label></div><p class="call" id="leaseTotal"></p><p class="foot">実際の見積条件を入力。リース契約であり、中途解約・満了時返却・走行距離・車両状態等の条件や対象外費用があります。</p></section>
+<section class="slide"><div class="step">07 / 今から始めるか、予定まで待つか</div><h2>お乗り換え時期のご提案</h2><div id="timeline"></div><div class="grid"><div class="tile"><small>予定まで現在車に乗る実質負担</small><div class="num" id="finalOld"></div><p id="finalOldDetail"></p></div><div class="tile"><small>今から楽まるで新車へ</small><div class="num" id="finalFee"></div><p id="finalLeaseDetail"></p></div></div><p class="call" id="finalMessage"></p><p class="foot" id="fairNote"></p><button class="primary" onclick="print()">お客様用資料を印刷</button></section>
+<footer><button id="prev">◀ 戻る</button><div class="dots" id="dots"></div><button id="next" class="primary">次へ ▶</button></footer>
+<div class="print"><h1>これからのカーライフのご提案</h1><p>価値が残っているうちに、計画的な乗り換えを。</p><div id="printBody"></div></div></main><script>const BASE = {
+  normal:{label:"普通車",items:[
+    {name:"安全点検",unit:10450,counts:{"2_5":2,"3":2,"4_5":4,"5":4,"6_5":6,"7":6,"10":9}},
+    {name:"12ヶ月点検",unit:18700,counts:{"2_5":2,"3":2,"4_5":3,"5":3,"6_5":4,"7":4,"10":6}},
+    {name:"車検（基本料金＋代行費用含む）",unit:53350,counts:{"2_5":0,"3":1,"4_5":1,"5":2,"6_5":2,"7":3,"10":4}},
+    {name:"エンジンオイル交換",unit:9743,counts:{"2_5":5,"3":6,"4_5":9,"5":10,"6_5":13,"7":14,"10":20}},
+    {name:"エンジンオイルエレメント交換",unit:2530,counts:{"2_5":2,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":9}},
+    {name:"エアクリーンフィルター交換",unit:7260,counts:{"2_5":2,"3":2,"4_5":4,"5":4,"6_5":6,"7":6,"10":9}},
+    {name:"エアクリーナーエレメント交換",unit:3080,counts:{"2_5":1,"3":1,"4_5":2,"5":2,"6_5":3,"7":3,"10":5}},
+    {name:"フロントブレーキパッド交換",unit:21120,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":2}},
+    {name:"リアブレーキパッド/シュー交換",unit:21230,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":2}},
+    {name:"ブレーキフルード交換",unit:2739,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":4}},
+    {name:"トランスミッションオイル交換",unit:10340,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"エンジンプラグ交換",unit:17050,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"A/Cベルト交換",unit:13585,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"ACGベルト交換",unit:13585,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"バッテリー交換",unit:32340,counts:{"2_5":1,"3":1,"4_5":2,"5":2,"6_5":3,"7":3,"10":4}},
+    {name:"ワイパーゴム交換",unit:3520,counts:{"2_5":1,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":10}},
+    {name:"パンク修理剤交換",unit:6490,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"ノーマルタイヤ4本交換",unit:99000,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":3}},
+  ],extras:{
+    tax_1500:{name:"自動車税1500CC",unit:30500,counts:{"2_5":2,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":10}},
+    tax_2000:{name:"自動車税2000CC",unit:34500,counts:{"2_5":2,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":10}},
+    jibaiseki:{name:"自賠責保険",unit:18160,counts:{"2_5":0,"3":1,"4_5":1,"5":2,"6_5":2,"7":3,"10":3}},
+  }},
+  small:{label:"小型車",items:[
+    {name:"安全点検",unit:9350,counts:{"2_5":2,"3":2,"4_5":4,"5":4,"6_5":6,"7":6,"10":9}},
+    {name:"12ヶ月点検",unit:16500,counts:{"2_5":2,"3":2,"4_5":3,"5":3,"6_5":4,"7":4,"10":6}},
+    {name:"車検（基本料金＋代行費用含む）",unit:50050,counts:{"2_5":0,"3":1,"4_5":1,"5":2,"6_5":2,"7":3,"10":4}},
+    {name:"エンジンオイル交換",unit:9226,counts:{"2_5":5,"3":6,"4_5":9,"5":10,"6_5":13,"7":14,"10":20}},
+    {name:"エンジンオイルエレメント交換",unit:2530,counts:{"2_5":2,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":9}},
+    {name:"エアクリーンフィルター交換",unit:5610,counts:{"2_5":2,"3":2,"4_5":4,"5":4,"6_5":6,"7":6,"10":9}},
+    {name:"エアクリーナーエレメント交換",unit:3080,counts:{"2_5":1,"3":1,"4_5":2,"5":2,"6_5":3,"7":3,"10":5}},
+    {name:"フロントブレーキパッド交換",unit:18810,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":2}},
+    {name:"リアブレーキパッド/シュー交換",unit:19250,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":2}},
+    {name:"ブレーキフルード交換",unit:2739,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":4}},
+    {name:"トランスミッションオイル交換",unit:6600,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"エンジンプラグ交換",unit:16280,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"A/Cベルト交換",unit:9020,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"ACGベルト交換",unit:9020,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"バッテリー交換",unit:29590,counts:{"2_5":1,"3":1,"4_5":2,"5":2,"6_5":3,"7":3,"10":4}},
+    {name:"ワイパーゴム交換",unit:3520,counts:{"2_5":1,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":10}},
+    {name:"パンク修理剤交換",unit:5500,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"ノーマルタイヤ4本交換",unit:80300,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":3}},
+  ],extras:{
+    tax_1500:{name:"自動車税1500CC",unit:30500,counts:{"2_5":2,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":10}},
+    jibaiseki:{name:"自賠責保険",unit:18160,counts:{"2_5":0,"3":1,"4_5":1,"5":2,"6_5":2,"7":3,"10":3}},
+  }},
+  kei:{label:"軽自動車",items:[
+    {name:"安全点検",unit:8800,counts:{"2_5":2,"3":2,"4_5":4,"5":4,"6_5":6,"7":6,"10":9}},
+    {name:"12ヶ月点検",unit:15400,counts:{"2_5":2,"3":2,"4_5":3,"5":3,"6_5":4,"7":4,"10":6}},
+    {name:"車検（基本料金＋代行費用含む）",unit:47850,counts:{"2_5":0,"3":1,"4_5":1,"5":2,"6_5":2,"7":3,"10":4}},
+    {name:"エンジンオイル交換",unit:8379,counts:{"2_5":5,"3":6,"4_5":9,"5":10,"6_5":13,"7":14,"10":20}},
+    {name:"エンジンオイルエレメント交換",unit:2530,counts:{"2_5":2,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":9}},
+    {name:"エアクリーンフィルター交換",unit:5610,counts:{"2_5":2,"3":2,"4_5":4,"5":4,"6_5":6,"7":6,"10":9}},
+    {name:"エアクリーナーエレメント交換",unit:1980,counts:{"2_5":1,"3":1,"4_5":2,"5":2,"6_5":3,"7":3,"10":5}},
+    {name:"フロントブレーキパッド交換",unit:16390,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":2}},
+    {name:"リアブレーキパッド/シュー交換",unit:17270,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":2}},
+    {name:"ブレーキフルード交換",unit:2739,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":4}},
+    {name:"トランスミッションオイル交換",unit:6270,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"エンジンプラグ交換",unit:14630,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"A/Cベルト交換",unit:8800,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"ACGベルト交換",unit:7700,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"バッテリー交換",unit:18480,counts:{"2_5":1,"3":1,"4_5":2,"5":2,"6_5":3,"7":3,"10":4}},
+    {name:"ワイパーゴム交換",unit:3520,counts:{"2_5":1,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":10}},
+    {name:"パンク修理剤交換",unit:4730,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"ノーマルタイヤ4本交換",unit:60500,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":3}},
+  ],extras:{
+    tax_660:{name:"自動車税 660CC",unit:10800,counts:{"2_5":2,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":10}},
+    jibaiseki:{name:"自賠責保険",unit:18040,counts:{"2_5":0,"3":1,"4_5":1,"5":2,"6_5":2,"7":3,"10":3}},
+  }},
+  ev:{label:"EV車（N-ONEe）",items:[
+    {name:"安全点検",unit:8800,counts:{"2_5":2,"3":2,"4_5":4,"5":4,"6_5":6,"7":6,"10":9}},
+    {name:"12ヶ月点検",unit:15400,counts:{"2_5":2,"3":2,"4_5":3,"5":3,"6_5":4,"7":4,"10":6}},
+    {name:"車検（基本料金＋代行費用含む）",unit:47850,counts:{"2_5":0,"3":1,"4_5":1,"5":2,"6_5":2,"7":3,"10":4}},
+    {name:"エンジンオイル交換",unit:8379,counts:{"2_5":0,"3":6,"4_5":0,"5":10,"6_5":13,"7":14,"10":0}},
+    {name:"エンジンオイルエレメント交換",unit:2530,counts:{"2_5":0,"3":3,"4_5":0,"5":5,"6_5":6,"7":7,"10":0}},
+    {name:"エアクリーンフィルター交換",unit:5610,counts:{"2_5":2,"3":2,"4_5":4,"5":4,"6_5":6,"7":6,"10":9}},
+    {name:"エアクリーナーエレメント交換",unit:1980,counts:{"2_5":1,"3":1,"4_5":2,"5":2,"6_5":3,"7":3,"10":5}},
+    {name:"フロントブレーキパッド交換",unit:16390,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":2}},
+    {name:"リアブレーキパッド/シュー交換",unit:17270,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":2}},
+    {name:"ブレーキフルード交換",unit:2739,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":2,"7":2,"10":4}},
+    {name:"トランスミッションオイル交換",unit:6270,counts:{"2_5":0,"3":0,"4_5":0,"5":0,"6_5":1,"7":1,"10":0}},
+    {name:"エンジンプラグ交換",unit:14630,counts:{"2_5":0,"3":0,"4_5":0,"5":0,"6_5":1,"7":1,"10":0}},
+    {name:"A/Cベルト交換",unit:8800,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"ACGベルト交換",unit:7700,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"バッテリー交換",unit:18480,counts:{"2_5":1,"3":1,"4_5":2,"5":2,"6_5":3,"7":3,"10":4}},
+    {name:"ワイパーゴム交換",unit:3520,counts:{"2_5":1,"3":3,"4_5":4,"5":5,"6_5":6,"7":7,"10":10}},
+    {name:"パンク修理剤交換",unit:4730,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":2}},
+    {name:"ノーマルタイヤ4本交換",unit:60500,counts:{"2_5":0,"3":0,"4_5":1,"5":1,"6_5":1,"7":1,"10":3}},
+  ],extras:{}}
+};
+
+
+
+
+
+function model(B,c){
+ const periods=[[0,null],[30,'2_5'],[36,'3'],[54,'4_5'],[60,'5'],[78,'6_5'],[84,'7'],[120,'10']];
+ const h=c.h,age=c.age;
+ function schedule(type,a,due,vehicle,actual){
+  const b=B[type],m=Array(h+1).fill(0),tax=Array(h+1).fill(0),ins=Array(h+1).fill(0),known=Array(h+1).fill(0);
+  for(const item of b.items){
+   if(item.name.includes('車検')||type==='ev'&&/エンジン|ベルト|トランスミッション|エアクリーナー/.test(item.name))continue;
+   const events=[];const put=x=>{const t=Math.round(x)-a;if(t>0&&t<=h)events.push(t)};
+   for(let j=1;j<periods.length;j++){const [end,k]=periods[j],[start,pk]=periods[j-1],count=Math.max(0,item.counts[k]-(pk?item.counts[pk]:0));for(let i=1;i<=count;i++)put(start+(end-start)*i/count)}
+   const count=Math.max(0,item.counts['10']-item.counts['5']);if(count)for(let i=1;120+i*60/count<=a+h+.5;i++)put(120+i*60/count);const mode=actual&&(item.name.includes("ノーマルタイヤ")?actual.tire:item.name==="バッテリー交換"?actual.battery:null);if(mode==="due"){if(events.length)events.shift();events.push(due)}else if(mode==="recent"){for(let i=events.length-1;i>=0;i--)if(events[i]<=24)events.splice(i,1)}for(const t of events)if(t>0&&t<=h)m[t]+=item.unit;
+  }
+  const light=type==='kei'||type==='ev',annual=vehicle.tax,threshold=vehicle.engine==='diesel'?132:156;
+  for(let t=1;t<=h;t++){let taxrate=annual;if(a+t>=threshold&&['gas','diesel'].includes(vehicle.engine))taxrate=light?12900:Math.round(annual*1.15/100)*100;tax[t]=taxrate/12;if(!a&&t<=vehicle.prepaid)tax[t]=0}
+  for(let t=due;t<=h;t+=24){const aa=a+t,weight=vehicle.weightmode==='eco'?(light?5000:5000*vehicle.weight):light?(aa>=216?8800:aa>=156?8200:6600):(aa>=216?12600:aa>=156?11400:8200)*vehicle.weight;ins[t]=b.items.find(i=>i.name.includes('車検')).unit+(b.extras.jibaiseki?.unit??18040)+weight+vehicle.extra}
+  if(actual){if(actual.quote!==null&&due<=h){ins[due]=actual.quote;if(actual.scope==="all"){for(let t=Math.max(1,due-6);t<=due;t++)m[t]=0}}if(actual.repair>0&&actual.repairAt<=h)known[actual.repairAt]=actual.repair}return {m,tax,ins,known};
+ }
+ const old=schedule(c.ot,age,c.due,c.ov,c.actual),newcar=schedule(c.nt,0,36,c.nv);
+ const oldV=t=>c.future===null||c.future===undefined?c.o*Math.pow(1-c.decay/100,t/12):c.o+(c.future-c.o)*Math.min(1,t/c.h);
+ const knots=[[0,c.initial],[36,c.r3],[60,c.r5],[84,c.r7],[120,c.r10],[180,c.r15],[240,c.r15*.4],[360,0]];
+ function newV(t){for(let i=1;i<knots.length;i++){const [b,y]=knots[i],[a,x]=knots[i-1];if(t<=b)return c.p*(x+(y-x)*(t-a)/(b-a))/100}return 0}
+ const risk=a=>c.bands[a<36?0:a<60?1:a<84?2:a<108?3:a<132?4:a<156?5:6]/12;
+ const firstAt=cycle=>{const target=cycle-age-1;if(target<=0)return 0;const nominal=age<36?36-age:24-(age-36)%24;return Math.max(0,target+c.due-nominal)};
+ const plans=[{key:'now',name:'今乗り換え（以後7年）',cycle:84,at:0,color:'#315eaa'},{key:'five',name:'5年ごとに乗り換え',cycle:60,at:firstAt(60),color:'#008477'},{key:'seven',name:'7年ごとに乗り換え',cycle:84,at:firstAt(84),color:'#7058a3'},{key:'keep',name:'今のお車を継続',cycle:Infinity,at:Infinity,color:'#657281'}];
+ for(const q of plans){
+  let first=true,local=0,net=0,maintenance=0,tax=0,inspection=0,reserve=0,known=0,buys=0,checks=0,firstPrice=null;
+  q.data=[{t:0,car:0,maintenance:0,tax:0,inspection:0,reserve:0,known:0,total:0,base:0,net:0,buys:0,checks:0,value:c.o}];
+  for(let t=1;t<=h;t++){
+   if(first?t-1>=q.at:local>=q.cycle-1){const sale=first?oldV(t-1):newV(local);net+=c.p-sale;if(first)firstPrice=c.p-sale;first=false;local=0;buys++}
+   local++;const sc=first?old:newcar,idx=first?t:local;maintenance+=sc.m[idx];tax+=sc.tax[idx];inspection+=sc.ins[idx];if(sc.ins[idx])checks++;known+=sc.known[idx];reserve+=risk((first?age:0)+local-1)*(first?(c.actual?.conditionFactor??1):1);
+   const value=first?oldV(t):newV(local),car=c.o+net-value,base=car+maintenance+tax+inspection+known,total=base+reserve*c.factor;
+   q.data.push({t,car,maintenance,tax,inspection,reserve,known,total,base,net,buys,checks,value});
+  }
+  q.last=q.data[h];q.firstPrice=firstPrice;
+ }
+ return {plans,oldV,newV};
+}
+
+const $=id=>document.getElementById(id),n=id=>Math.max(0,Number($(id).value.replaceAll(',',''))||0),empty=id=>$(id).value.trim()==='',yen=v=>Math.round(v).toLocaleString('ja-JP')+'円',period=m=>Math.floor(m/12)+'年'+m%12+'カ月',cl=(v,a,b)=>Math.min(b,Math.max(a,v));let step=0;const slides=[...document.querySelectorAll('.slide')];for(const [k,v] of Object.entries(BASE))$('type').add(new Option(v.label,k));$('type').value='small';function show(i){step=cl(i,0,slides.length-1);slides.forEach((s,j)=>s.classList.toggle('active',j===step));$('prev').disabled=step===0;$('next').disabled=step===slides.length-1;$('progress').style.width=((step+1)/slides.length*100)+'%';$('dots').innerHTML=slides.map((_,j)=>'<button class="'+(j===step?'selected':'')+'" data-step="'+j+'">'+(j+1)+'</button>').join('');update();window.scrollTo(0,0)}
+function config(){const age=Math.round(cl(n('ageY'),0,29)*12+cl(n('ageM'),0,11)),due=empty('due')?(age<36?36-age:24-(age-36)%24):Math.round(cl(n('due'),1,36)),basis=$('basis').value,raw=basis==='age'?Math.round(n('target')*12)-age:basis==='after'?Math.round(n('target')*12):basis==='due'?due-1:24,h=cl(raw,0,360),type=$('type').value,o=n('value'),tax=empty('tax')?(type==='normal'?34500:type==='small'?30500:10800):n('tax'),vehicle={tax,weight:n('weight'),engine:$('engine').value,weightmode:$('eco').value,extra:0,prepaid:0},actual={tire:$('tire').value,battery:$('battery').value,quote:empty('quote')?null:n('quote'),scope:$('scope').value,repair:n('repair'),repairAt:$('repairWhen').value==='due'?due:Number($('repairWhen').value),conditionFactor:1};return {age,due,h,raw,basis,ot:type,nt:type,o,p:0,decay:25,future:empty('future')?null:n('future'),initial:90,r3:55,r5:40,r7:25,r10:10,r15:3,bands:[0,10000,30000,50000,80000,120000,150000],factor:n('risk'),ov:vehicle,nv:vehicle,actual}}
+function diagram(c){const x=a=>40+Math.min(20,a)/20*690,y=a=>25+145*(1-Math.exp(-a/6)),a=c.age/12,xx=x(a);return '<svg viewBox="0 0 770 220" role="img" aria-label="乗り換え検討時期の概念図"><rect x="'+x(5)+'" y="20" width="'+(x(7)-x(5))+'" height="158" fill="#d9efdf"/><text x="'+x(6)+'" y="15" text-anchor="middle" fill="#087b4c" font-size="13">5〜7年 検討目安</text><path d="M40 20V178H730" fill="none" stroke="#a0b0a6"/><polyline fill="none" stroke="#2765b0" stroke-width="4" points="'+Array.from({length:81},(_,i)=>x(i/4)+','+y(i/4)).join(' ')+'"/><polyline fill="none" stroke="#bd4b42" stroke-width="4" points="'+Array.from({length:81},(_,i)=>x(i/4)+','+(175-145*Math.pow(i/80,1.45))).join(' ')+'"/><line x1="'+xx+'" x2="'+xx+'" y1="20" y2="178" stroke="#273d32" stroke-dasharray="4 4"/><circle cx="'+xx+'" cy="'+y(Math.min(20,a))+'" r="6" fill="#2765b0"/><text x="'+cl(xx,90,680)+'" y="195" text-anchor="middle" font-size="13" font-weight="bold">現在 '+period(c.age)+'</text>'+[0,3,5,7,10,13,15,20].map(t=>'<text x="'+x(t)+'" y="215" font-size="12" text-anchor="middle">'+t+'年</text>').join('')+'<text x="48" y="40" fill="#2765b0" font-size="13">資産価値</text><text x="600" y="42" fill="#bd4b42" font-size="13">修理・劣化リスク</text></svg>'}
+function tile(label,value,sub=''){return '<div class="tile"><small>'+label+'</small><div class="num">'+value+'</div><small>'+sub+'</small></div>'}
+function update(){const c=config(),h=c.h,d=model(BASE,c).plans[3].last,ready=!empty('value'),valid=ready&&h>0,plan=c.basis==='unknown'?'未定・参考2年間':c.basis==='due'?'次回車検前':c.basis==='age'?'車齢 '+period(c.age+h)+' まで':'今から '+period(h),future=ready?yen(d.value):'未入力',loss=ready?d.car:0,repair=d.reserve*c.factor,cash=d.maintenance+d.inspection+d.tax+d.known,total=valid?d.total:0;
+$('remaining').textContent=h?period(h):'現在・予定到達済み';$('planNote').textContent=c.raw<0?'予定車齢をすでに超えています。今後の期間を選び直してください。':c.basis==='unknown'?'乗り換えを決めていない場合も、参考期間として試算します。':plan;
+$('diagram').innerHTML=diagram(c);$('timingTiles').innerHTML=tile('使用年数',period(c.age))+tile('現在の査定額',ready?yen(c.o):'未入力')+tile('次回車検まで',c.due+'カ月');$('timingText').textContent=c.age>=48&&c.age<=84?'車検・査定・今後の整備を確認し、予定を前倒しする価値があるか比較しましょう。':'お客様の予定時期に合わせ、今後の費用を確認しましょう。';
+const costs=[['査定額の変化',loss],['車検費用',d.inspection],['点検・消耗品',d.maintenance],['自動車税',d.tax],['確認済み修理',d.known],['修理への備え（仮設定）',repair]],rows=costs.map(([k,v])=>'<div class="row"><span>'+k+'</span><b>'+yen(v)+'</b></div>').join('');
+$('costPeriod').textContent=plan+' ／ '+period(h);$('costRows').innerHTML=valid?rows:'査定額と今後の期間を入力してください。';$('total').textContent=valid?yen(total):'—';$('avg').textContent=valid?'月平均 '+yen(total/h):'—';$('cash').textContent=valid?yen(cash):'—';$('cashAvg').textContent=valid?'月平均 '+yen(cash/h):'—';$('costMessage').textContent=valid?'現在の査定 '+yen(c.o)+' → 予定時点 '+future+'。'+(loss>=0?'査定下落 '+yen(loss):'査定上昇 '+yen(-loss))+'と維持費を合わせて、今から乗る場合の判断材料にできます。':'条件を入力すると表示されます。';
+const fee=n('fee'),term=n('term'),quoted=!empty('fee')&&fee>0,lease=fee*term+n('upfront')+n('bonus'),equiv=lease/term;$('leaseTotal').textContent=quoted?'契約全体の支払総額 '+yen(lease)+' ／ 頭金・ボーナス込み月平均 '+yen(equiv):'実際の楽まる見積月額を入力してください。';
+$('timeline').innerHTML='<div class="row"><b>予定まで待つ</b><span>'+plan+'</span></div><div style="display:flex;height:38px;margin:8px 0;color:white;font-size:14px"><div style="background:#71847a;flex:'+Math.max(1,h)+';padding:8px">現在車</div><div style="background:#087b4c;flex:'+term+';padding:8px">その後の新車</div></div><div class="row"><b>今から乗り換える</b><span>楽まる '+term/12+'年契約</span></div><div style="background:#087b4c;color:white;padding:8px;margin:8px 0;width:'+term/(Math.max(1,h)+term)*100+'%;min-width:110px">今から新車</div><p class="foot">契約開始時期のイメージ。終了時点は異なります。</p>';
+$('finalOld').textContent=valid?yen(total):'—';$('finalOldDetail').textContent=valid?period(h)+'・月平均 '+yen(total/h):'条件未入力';$('finalFee').textContent=quoted?yen(fee)+'/月':'見積未入力';$('finalLeaseDetail').textContent=quoted?term/12+'年・契約総額 '+yen(lease)+'（頭金等込み）':'実際の見積を入力';$('finalMessage').textContent=valid&&quoted?'予定までの負担と、今から新車を利用できる価値を比べてみませんか。現在の査定額を活用し、対象費用の定額化をご検討いただけます。':'お客様の予定と楽まる見積を確認してご提案します。';
+$('fairNote').textContent='現在車の実質負担とリース支払額は性質・期間が異なるため、差を節約額とは扱いません。燃料・任意保険・ローン利息・契約対象外費用等は現在車試算に含みません。任意保険：楽まる見積に'+($('insurance').value==='yes'?'含む':'含まない')+'。'+(empty('debt')?'売却手取は残債確認後に確定。':'現在の査定から残債を引いた参考額 '+yen(c.o-n('debt'))+'。');
+$('printBody').innerHTML='<h2>01｜乗り換えタイミング</h2>'+diagram(c)+'<div class="three">'+tile('現在の車齢',period(c.age))+tile('査定額',ready?yen(c.o):'未入力')+tile('予定まで',period(h))+'</div><p>'+plan+' ／ 次回車検まで '+c.due+'カ月</p><h2>02｜予定までの費用</h2>'+(valid?rows:'未入力')+'<div class="grid">'+tile('実質負担',valid?yen(total):'—',valid?'月平均 '+yen(total/h):'')+tile('維持支出の試算',valid?yen(cash):'—','査定減・修理予算除く')+'</div><p>予定時点の査定：'+future+'</p><h2>03｜楽まるで計画的なカーライフへ</h2><div class="grid">'+tile('見積月額',quoted?yen(fee):'未入力')+tile('契約総額',quoted?yen(lease):'—',term/12+'年・頭金等込み')+'</div><p>車両代・税・対象点検車検・メンテナンス・保証をまとめて定額に。</p><p class="foot">概念図は一般的な傾向。維持費はrakumaru_2標準単価・回数から推定、10年超は延長。査定は入力値または年25%減の仮定。修理予算は車齢別年0/1/3/5/8/12/15万円の'+c.factor+'倍（実績ではない）。税・重量税は選択条件の概算。車検見積の整備込み選択時は前6カ月の標準整備を置換。'+$('fairNote').textContent+' リース満了・中途解約・対象外費用等の条件は実際の見積・契約書をご確認ください。</p>';
+}
+$('choices').addEventListener('click',e=>{const p=e.target.dataset.plan;if(!p)return;$('basis').value=p.startsWith('age')?'age':p.startsWith('after')?'after':p;$('target').value=p.startsWith('age')?p.slice(3):p.startsWith('after')?p.slice(5):2;document.querySelectorAll('#choices button').forEach(b=>b.classList.toggle('selected',b===e.target));update()});$('dots').addEventListener('click',e=>{if(e.target.dataset.step!==undefined)show(Number(e.target.dataset.step))});$('next').onclick=()=>show(step+1);$('prev').onclick=()=>show(step-1);$('reset').onclick=()=>{if(confirm('入力内容を初期化しますか？'))location.reload()};$('type').addEventListener('change',()=>{const t=$('type').value;$('tax').value='';$('weight').value=t==='normal'?4:3;$('engine').value=t==='ev'?'ev':'gas';$('eco').value=t==='ev'?'eco':'normal';update()});document.addEventListener('input',update);document.addEventListener('change',update);for(const id of ['value','quote','repair','future','fee','upfront','bonus'])$(id).addEventListener('blur',()=>{if(!empty(id))$(id).value=Math.round(n(id)).toLocaleString('ja-JP')});document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA','BUTTON'].includes(e.target.tagName))return;if(e.key==='ArrowRight')show(step+1);if(e.key==='ArrowLeft')show(step-1)});show(0);
+</script></body></html>
